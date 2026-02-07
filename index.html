@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creative Diversity - Ad Concept Library</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #ffffff;
+            background-image: radial-gradient(#f1f5f9 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        
+        /* Floating Card Effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px) scale(1.01);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-color: rgba(59, 130, 246, 0.3);
+            z-index: 10;
+        }
+
+        /* Interactive List Items */
+        .concept-item {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .concept-item:hover {
+            background-color: #f0f9ff;
+            border-color: #bae6fd;
+            padding-left: 16px;
+        }
+
+        .concept-item:active {
+            transform: scale(0.98);
+        }
+
+        /* Icon styling inside list items */
+        .concept-item::after {
+            content: '→';
+            font-size: 14px;
+            color: #94a3b8;
+            opacity: 0;
+            transition: all 0.2s;
+            transform: translateX(-10px);
+        }
+
+        .concept-item:hover::after {
+            opacity: 1;
+            transform: translateX(0);
+            color: #3b82f6;
+        }
+
+        /* Modal Styles */
+        .modal-backdrop {
+            background-color: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal-content {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Section styles */
+        .section-title-static { color: #1e40af; }
+        .section-title-video { color: #9f1239; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased bg-white selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- MODAL -->
+    <div id="conceptModal" class="fixed inset-0 z-[100] hidden" role="dialog" aria-modal="true">
+        <!-- Backdrop -->
+        <div class="fixed inset-0 modal-backdrop transition-opacity" onclick="closeModal()"></div>
+        
+        <!-- Modal Panel -->
+        <div class="fixed inset-0 z-10 overflow-y-auto">
+            <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+                <div class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg modal-content border border-slate-100">
+                    
+                    <!-- Header -->
+                    <div class="bg-slate-50 px-4 py-4 sm:px-6 flex justify-between items-center border-b border-slate-100">
+                        <span id="modalCategoryBadge" class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">Category</span>
+                        <button type="button" class="text-slate-400 hover:text-slate-500 focus:outline-none" onclick="closeModal()">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Body -->
+                    <div class="px-4 py-6 sm:px-6">
+                        <h3 class="text-xl font-bold leading-6 text-slate-900 mb-2" id="modalTitle">Concept Title</h3>
+                        <div class="mt-4">
+                            <p class="text-sm text-slate-600 bg-slate-50 p-4 rounded-lg border border-slate-100 italic" id="modalDescription">
+                                Description goes here...
+                            </p>
+                        </div>
+                        <div class="mt-6">
+                            <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Prompt String</h4>
+                            <div class="relative group">
+                                <div class="w-full rounded-md border-0 py-2.5 px-3 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 bg-slate-50 font-mono text-xs break-all" id="modalPromptText">
+                                    Concept Text
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 gap-2">
+                        <button type="button" id="copyButton" class="inline-flex w-full justify-center rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 sm:ml-3 sm:w-auto transition-all items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            Copy Concept
+                        </button>
+                        <button type="button" class="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-3 py-2 text-sm font-semibold text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 hover:bg-slate-50 sm:mt-0 sm:w-auto" onclick="closeModal()">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-6 py-3 rounded-full shadow-lg opacity-0 transition-opacity duration-300 pointer-events-none z-[110] flex items-center gap-2">
+        <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        Copied to clipboard!
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-4 left-4 right-4 md:left-1/2 md:right-auto md:-translate-x-1/2 md:w-full md:max-w-7xl z-50 bg-white/90 backdrop-blur-xl border border-slate-200/80 rounded-2xl shadow-lg/5 transition-all duration-300">
+        <div class="px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                    <span class="font-bold text-xl tracking-tight text-slate-900"><i>LOREA x </i> <span class="text-blue-600">Creative Diversity</span></span>
+                </div>
+                <!-- Search Bar Desktop -->
+                <div class="hidden md:block flex-1 max-w-md mx-8">
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                        <input type="text" id="searchInput" class="block w-full pl-10 pr-3 py-2 border border-slate-200 rounded-full leading-5 bg-slate-50/50 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm transition-all shadow-sm" placeholder="Search for a concept (e.g. 'UGC', 'Meme')...">
+                    </div>
+                </div>
+                <div class="flex space-x-2">
+                    <a href="#static" class="text-slate-600 hover:text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg text-sm font-semibold transition-all">Static Ads</a>
+                    <a href="#video" class="text-slate-600 hover:text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-lg text-sm font-semibold transition-all">Video Ads</a>
+                </div>
+            </div>
+            <!-- Search Bar Mobile -->
+            <div class="md:hidden py-3 border-t border-slate-100">
+                <input type="text" id="searchInputMobile" class="block w-full px-4 py-2 border border-slate-200 rounded-lg bg-slate-50 focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm" placeholder="Search for a concept...">
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <!-- UPDATED PADDING: pt-48 for mobile to prevent overlap, md:pt-32 for desktop -->
+    <div class="pt-48 md:pt-32 pb-12 text-center px-4 max-w-4xl mx-auto">
+        <div class="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold tracking-wide uppercase mb-4 border border-blue-100">
+            Ad Concept Library v2.2
+        </div>
+        <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 mb-6 tracking-tight">
+            No More <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-rose-500">Creative Fatigue</span>
+        </h1>
+        <p class="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto mb-8 leading-relaxed">
+            The complete interactive library. Over 300 unique concepts.
+            <br><span class="text-sm text-slate-400 mt-2 block font-medium">Click on a concept to view details and usage.</span>
+        </p>
+        
+        <!-- TELEGRAM BUTTON -->
+        <a href="https://t.me/lorea_metaplug" target="_blank" class="inline-flex items-center justify-center px-6 py-4 text-sm md:text-base font-bold text-white transition-all duration-300 bg-gradient-to-r from-blue-600 to-rose-600 rounded-full shadow-lg hover:shadow-xl hover:-translate-y-1 hover:from-blue-700 hover:to-rose-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600 group">
+            <svg class="w-6 h-6 mr-3 text-white fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+            </svg>
+            Do you want the BEST META AD ACCOUNTS in the world?
+        </a>
+    </div>
+
+    <!-- STATIC ADS SECTION -->
+    <section id="static" class="py-12 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center space-x-4 mb-10 pl-2 border-l-4 border-blue-600">
+                <h2 class="text-3xl font-bold text-slate-900">Static Ads Concepts</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="staticContainer">
+
+                <!-- SOCIAL MEDIA STYLE -->
+                <div class="glass-card rounded-2xl p-6 searchable-card">
+                    <h3 class="text-lg font-bold mb-4 section-title-static flex items-center gap-2 uppercase tracking-wide">
+                        <span class="text-2xl">📱</span> Social Media Style
+                    </h3>
+                    <ul class="space-y-3 text-sm text-slate-600">
+                        <li class="concept-item" data-desc="Looks like a real IG story, native fonts, stickers, unpolished.">Organic UGC / Instagram Story</li>
+                        <li class="concept-item" data-desc="Twitter/X post with username, timestamp, likes and comments visible.">Screenshot Tweet/X</li>
+                        <li class="concept-item" data-desc="Reddit post or comment with upvotes and thread structure.">Screenshot Reddit</li>
+                        <li class="concept-item" data-desc="Viral comment extracted from TikTok overlaid on video or image.">Screenshot TikTok comment</li>
+                        <li class="concept-item" data-desc="Classic FB post with reactions (Like, Love, Wow) and comments below.">Screenshot Facebook post</li>
+                        <li class="concept-item" data-desc="Professional LinkedIn style post, more serious and business tone.">Screenshot LinkedIn post</li>
+                        <li class="concept-item" data-desc="Pin saved to a Pinterest board with aesthetic description.">Screenshot Pinterest pin</li>
+                        <li class="concept-item" data-desc="Comment under a YouTube video, dark or light layout.">Screenshot YouTube comment</li>
+                        <li class="concept-item" data-desc="Apple style message conversation (blue/gray bubbles).">Chat screenshot (iMessage)</li>
+                        <li class="concept-item" data-desc="WhatsApp conversation with blue read ticks.">Chat screenshot (WhatsApp)</li>
+                        <li class="concept-item" data-desc="Instagram Direct Message (DM), dark or light interface.">DM screenshot (Instagram)</li>
+                        <li class="concept-item" data-desc="Tinder/Bumble profile created for the product (photos + bio).">Dating profile style</li>
+                    </ul>
+                </div>
+
+                <!-- MEME & VIRAL -->
+                <div class="glass-card rounded-2xl p-6 searchable-card">
+                    <h3 class="text-lg font-bold mb-4 section-title-static flex items-center gap-2 uppercase tracking-wide">
+                        <span class="text-2xl">😂</span> Meme & Viral
+                    </h3>
+                    <ul class="space-y-3 text-sm text-slate-600">
+                        <li class="concept-item" data-desc="Classic meme format with white Impact text bordered in black top and bottom.">Classic Meme (Top/Bottom)</li>
+                        <li class="concept-item" data-desc="Two images compared side-by-side or vertical: what you expect vs what you get.">Expectation vs Reality</li>
+                        <li class="concept-item" data-desc="Drake format: Hand up (No) to old method, Finger pointing (Yes) to your product.">Drake format</li>
+                        <li class="concept-item" data-desc="Images of 4 objects/concepts defining a 'starter pack' for a type of person.">Starter pack</li>
+                        <li class="concept-item" data-desc="'POV: ...' with relatable situation seen from first person.">POV format</li>
+                        <li class="concept-item" data-desc="'That feeling when...' accompanied by expressive image.">That feeling when...</li>
+                        <li class="concept-item" data-desc="Format Nobody: ... / Me: ... to show obsessive or funny behaviors.">Nobody / Me format</li>
+                        <li class="concept-item" data-desc="Ironic and exaggerated comparison between two approaches (Virgin vs Chad).">Virgin vs Chad</li>
+                        <li class="concept-item" data-desc="Distracted boyfriend meme adaptation looking at your product ignoring the old one.">Distracted boyfriend</li>
+                        <li class="concept-item" data-desc="Increasing levels of 'intelligence' or awareness linked to product use.">Expanding brain</li>
+                    </ul>
+                </div>
+
+                <!-- NEWS & EDITORIAL -->
+                <div class="glass-card rounded-2xl p-6 searchable-card">
+                    <h3 class="text-lg font-bold mb-4 section-title-static flex items-center gap-2 uppercase tracking-wide">
+                        <span class="text-2xl">📰</span> News & Editorial
+                    </h3>
+                    <ul class="space-y-3 text-sm text-slate-600">
+                        <li class="concept-item" data-desc="Red 'BREAKING NEWS' banner at the bottom, TV news style.">Breaking News TV</li>
+                        <li class="concept-item" data-desc="Aged newspaper front page with headline about problem/solution.">Newspaper headline</li>
+                        <li class="concept-item" data-desc="Glossy magazine cover with product/person and side headlines.">Magazine cover</li>
+                        <li class="concept-item" data-desc="Magazine internal layout, multi-column, drop cap, highlighted quote.">Magazine editorial layout</li>
+                        <li class="concept-item" data-desc="Web article preview with clickbait title, date and abstract.">Article snippet</li>
+                        <li class="concept-item" data-desc="Formal press release, clean layout, company logo.">Press release style</li>
+                        <li class="concept-item" data-desc="Wikipedia style encyclopedia entry with side info box.">Wikipedia style</li>
+                        <li class="concept-item" data-desc="Dictionary definition of product or problem (ironic or serious).">Dictionary definition</li>
+                        <li class="concept-item" data-desc="Simulated Google search results page.">Google search results</li>
+                        <li class="concept-item" data-desc="'10 reasons why...' BuzzFeed style with large number.">Listicle preview</li>
+                    </ul>
+                </div>
+
+                <!-- REVIEW & TRUST -->
+                <div class="glass-card rounded-2xl p-6 searchable-card">
+                    <h3 class="text-lg font-bold mb-4 section-title-static flex items-center gap-2 uppercase tracking-wide">
+                        <span class="text-2xl">⭐</span> Review & Trust
+                    </h3>
+                    <ul class="space-y-3 text-sm text-slate-600">
+                        <li class="concept-item" data-desc="Review with 5 green stars and visible TrustPilot logo.">TrustPilot review</li>
+                        <li class="concept-item" data-desc="Amazon style product review layout, with 'Verified Purchase'.">Amazon review style</li>
+                        <li class="concept-item" data-desc="Google Maps/Business review with profile photo and orange stars.">Google review</li>
+                        <li class="concept-item" data-desc="1 star to competitor or old method (ironic).">Negative review (old method)</li>
+                        <li class="concept-item" data-desc="Large quote, elegant typography, evident quotation marks.">Testimonial quote card</li>
+                        <li class="concept-item" data-desc="MENTAL transformation described, not just physical. How you feel before vs after.">Before/After mindset</li>
+                        <li class="concept-item" data-desc="Mini case study with: Problem, Solution, Result in numbers.">Case study card</li>
+                        <li class="concept-item" data-desc="Visual star comparison: Us (5) vs Others (2-3).">Star rating comparison</li>
+                        <li class="concept-item" data-desc="Design focusing on 'Verified Buyer' or 'Verified' badge.">Verified buyer badge</li>
+                        <li class="concept-item" data-desc="User photo (real or credible stock) with quote overlaid or alongside.">User photo + quote</li>
+                    </ul>
+                </div>
+
+                <!-- PERSONAL & HANDWRITTEN -->
+                <div class="glass-card rounded-2xl p-6 searchable-card">
+                    <h3 class="text-lg font-bold mb-4 section-title-static flex items-center gap-2 uppercase tracking-wide">
+                        <span class="text-2xl">✍️</span> Personal & Handwritten
+                    </h3>
+                    <ul class="space-y-3 text-sm text-slate-600">
+                        <li class="concept-item" data-desc="Personal handwritten letter on paper, very intimate.">Handwritten letter</li>
+                        <li class="concept-item" data-desc="Diary page with date at top, confidential.">Diary / Journal page</li>
+                        <li class="concept-item" data-desc="Yellow sticky note written with marker attached to fridge, mirror or desk.">Sticky note / Post-it</li>
+                        <li class="concept-item" data-desc="Lined or squared notebook page with notes and sketches.">Notebook page</li>
+                        <li class="concept-item" data-desc="Handwriting (marker style) overlaid directly on a photo.">Handwritten on photo</li>
+                        <li class="concept-item" data-desc="Polaroid format photo with handwritten caption in white bottom part.">Polaroid with caption</li>
+                        <li class="concept-item" data-desc="Writing on whiteboard with erasable marker.">Whiteboard</li>
+                        <li class="concept-item" data-desc="Writing with chalk on blackboard, menu or school style.">Chalkboard</li>
+                        <li class="concept-item" data-desc="Quick sketch or idea drawn on a paper napkin.">Napkin sketch</li>
+                        <li class="concept-item" data-desc="Message composed with colorful magnetic letters on fridge.">Fridge magnet letters</li>
+                    </ul>
+                </div>
+
+                <!-- INFOGRAPHIC & DATA -->
+                <div class="glass-card rounded-2xl p-6 searchable-card">
+                    <h3 class="text-lg font-bold mb-4 section-title-static flex items-center gap-2 uppercase tracking-wide">
+                        <span class="text-2xl">📊</span> Infographic & Data
+                    </h3>
+                    <ul class="space-y-3 text-sm text-slate-600">
+                        <li class="concept-item" data-desc="Process explained in 3 clear steps with icons (1, 2, 3).">Infographic steps (1-2-3)</li>
+                        <li class="concept-item" data-desc="Vicious cycle (of problem) or virtuous cycle (of solution) with circular arrows.">Infographic cycle/loop</li>
+                        <li class="concept-item" data-desc="Horizontal or vertical timeline with key moments.">Infographic timeline</li>
+                        <li class="concept-item" data-desc="Us vs Them table. Green checks (✓) for us, red crosses (✗) for them.">Comparison table (Us vs Them)</li>
+                        <li class="concept-item" data-desc="Checklist: What you need vs What you don't need (that your product eliminates).">Checklist (✓ vs ✗)</li>
+                        <li class="concept-item" data-desc="A huge number (e.g., '98%') as main graphic element.">Giant number hero</li>
+                        <li class="concept-item" data-desc="Statistic presented in a visual and clean way (data card).">Stat card / Data viz</li>
+                        <li class="concept-item" data-desc="Progress or completion bar (e.g., 'Loading self-esteem...').">Progress bar</li>
+                        <li class="concept-item" data-desc="Simplified pie or donut chart, pop colors.">Pie chart / Donut</li>
+                        <li class="concept-item" data-desc="Venn diagram showing unique intersection of your product.">Venn diagram</li>
+                        <li class="concept-item" data-desc="Mind map with concepts connected to product in center.">Mind map</li>
+                        <li class="concept-item" data-desc="Decision flowchart (Yes/No) leading to the product.">Flowchart</li>
+                    </ul>
+                </div>
+
+                 <!-- BOLD & MINIMAL -->
+                 <div class="glass-card rounded-2xl p-6 searchable-card">
+                    <h3 class="text-lg font-bold mb-4 section-title-static flex items-center gap-2 uppercase tracking-wide">
+                        <span class="text-2xl">🎨</span> Bold & Minimal
+                    </h3>
+                    <ul class="space-y-3 text-sm text-slate-600">
+                        <li class="concept-item" data-desc="Solid bold background color, huge sans-serif text.">Bold color + giant text</li>
+                        <li class="concept-item" data-desc="Black or dark background, elegant text, dramatic light, luxury feel.">Dark premium / Cinematic</li>
+                        <li class="concept-item" data-desc="Lots of white space (empty), small product or text in center.">Minimal white space</li>
+                        <li class="concept-item" data-desc="Modern color gradient with overlaid text.">Gradient background</li>
+                        <li class="concept-item" data-desc="Screen divided in half (50/50) with strong color contrast.">Split screen (50/50)</li>
+                        <li class="concept-item" data-desc="Geometric color blocks composing the layout.">Color blocking</li>
+                        <li class="concept-item" data-desc="Bright neon effect text on dark/night background.">Neon on dark</li>
+                        <li class="concept-item" data-desc="Pastel colors, soft mood, relaxing, welcoming.">Pastel soft</li>
+                        <li class="concept-item" data-desc="Image treated with only two colors (e.g., Spotify style).">Duotone</li>
+                        <li class="concept-item" data-desc="Everything in black and white except a single colored element.">High contrast B&W + color pop</li>
+                    </ul>
+                </div>
+
+                <!-- PRODUCT FOCUSED -->
+                <div class="glass-card rounded-2xl p-6 searchable-card">
+                    <h3 class="text-lg font-bold mb-4 section-title-static flex items-center gap-2 uppercase tracking-wide">
+                        <span class="text-2xl">📦</span> Product Focused
+                    </h3>
+                    <ul class="space-y-3 text-sm text-slate-600">
+                        <li class="concept-item" data-desc="Product as absolute protagonist, perfect studio lighting.">Product hero shot</li>
+                        <li class="concept-item" data-desc="Top view (knolling) with elements arranged neatly.">Flat lay / Overhead</li>
+                        <li class="concept-item" data-desc="Arrows starting from product pointing to key ingredients or benefits.">Ingredients callout</li>
+                        <li class="concept-item" data-desc="Product coming out of packaging or shipping box.">Unboxing shot</li>
+                        <li class="concept-item" data-desc="Hands using the product or product in its context of use.">Product in use</li>
+                        <li class="concept-item" data-desc="Product next to common object (e.g., coin, phone) to show scale.">Size comparison</li>
+                        <li class="concept-item" data-desc="Cutaway or technical diagram showing interior or technology.">Cross-section / Diagram</li>
+                        <li class="concept-item" data-desc="Macro photography of texture, material or formula of product.">Texture close-up</li>
+                        <li class="concept-item" data-desc="Raw ingredients artistically scattered around the product.">Ingredient spread</li>
+                        <li class="concept-item" data-desc="Aesthetic focus on packaging, label or design details.">Package design focus</li>
+                    </ul>
+                </div>
+
+                <!-- FOOD & LIFESTYLE -->
+                <div class="glass-card rounded-2xl p-6 searchable-card">
+                    <h3 class="text-lg font-bold mb-4 section-title-static flex items-center gap-2 uppercase tracking-wide">
+                        <span class="text-2xl">🍽️</span> Food & Lifestyle
+                    </h3>
+                    <ul class="space-y-3 text-sm text-slate-600">
+                        <li class="concept-item" data-desc="Overhead food photography, curated styling, appetizing.">Food photography (overhead)</li>
+                        <li class="concept-item" data-desc="Half-eaten plate to communicate satiety or deliciousness.">Half-eaten plate</li>
+                        <li class="concept-item" data-desc="Real life scene in kitchen, natural light, controlled mess.">Kitchen scene</li>
+                        <li class="concept-item" data-desc="Product integrated into morning routine (bathroom, breakfast).">Morning routine</li>
+                        <li class="concept-item" data-desc="Prepared containers, meal organization.">Meal prep</li>
+                        <li class="concept-item" data-desc="View of inside of fridge with product positioned.">Fridge interior</li>
+                        <li class="concept-item" data-desc="Grocery bag with product sticking out.">Grocery bag</li>
+                        <li class="concept-item" data-desc="Setting at restaurant table, convivial.">Restaurant table</li>
+                        <li class="concept-item" data-desc="Coffee/breakfast moment, hands holding cup.">Coffee moment</li>
+                        <li class="concept-item" data-desc="Scale, but with conceptual focus (not necessarily body weight).">Scale / Bilancia</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- VIDEO ADS SECTION -->
+    <section id="video" class="py-12 relative bg-slate-50/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center space-x-4 mb-10 pl-2 border-l-4 border-rose-500">
+                <h2 class="text-3xl font-bold text-slate-900">Video Ads Concepts</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="videoContainer">
+
+                <!-- UGC TALKING HEAD -->
+                <div class="glass-card rounded-2xl p-6 searchable-card border-rose-100">
+                    <h3 class="text-lg font-bold mb-4 section-title-video flex items-center gap-2 uppercase tracking-wide">
+                        <span class="text-2xl">📱</span> UGC Talking Head
+                    </h3>
+                    <ul class="space-y-3 text-sm text-slate-600">
+                        <li class="concept-item" data-desc="Person speaking directly to camera, fixed shot (mid-shot).">Classic talking head</li>
+                        <li class="concept-item" data-desc="Person speaking while holding or showing product.">Talking head + product</li>
+                        <li class="concept-item" data-desc="Speaking from parked car. Intimate setting, muffled acoustics.">Car confessional</li>
+                        <li class="concept-item" data-desc="Selfie in bathroom mirror, super authentic and raw.">Bathroom mirror</li>
+                        <li class="concept-item" data-desc="Walking while talking (dynamic, changing background).">Walking and talking</li>
+                        <li class="concept-item" data-desc="Speaking from bed or couch, ultra relatable and relaxed.">Bed/Couch casual</li>
+                        <li class="concept-item" data-desc="Speaking leaning on kitchen counter (great for food/health).">Kitchen counter</li>
+                        <li class="concept-item" data-desc="Speaking from gym or during physical activity (in sports gear).">Workout setting</li>
+                        <li class="concept-item" data-desc="Speaking from desk or office (more professional tone).">Office/Desk setting</li>
+                        <li class="concept-item" data-desc="Speaking outdoors, natural light, nature/city background.">Outside/Nature</li>
+                    </ul>
+                </div>
+
+                <!-- UGC STORYTELLING -->
+                <div class="glass-card rounded-2xl p-6 searchable-card border-rose-100">
+                    <h3 class="text-lg font-bold mb-4 section-title-video flex items-center gap-2 uppercase tracking-wide">
+                        <span class="text-2xl">🎭</span> UGC Storytelling
+                    </h3>
+                    <ul class="space-y-3 text-sm text-slate-600">
+                        <li class="concept-item" data-desc="'Let me tell you about when...'. Personal narrative story.">Storytime</li>
+                        <li class="concept-item" data-desc="'I have to tell you something...'. Emotional tone, rant, indignation or excitement.">Rant/Sfogo</li>
+                        <li class="concept-item" data-desc="'I\'ve never told anyone but...'. Secret revealed.">Confession</li>
+                        <li class="concept-item" data-desc="'How I discovered...'. Journey of discovering problem/solution.">Discovery story</li>
+                        <li class="concept-item" data-desc="'3 months ago I was...'. Narrative arc of change.">Transformation story</li>
+                        <li class="concept-item" data-desc="'The mistake I always made...'. Lesson learned.">Mistake I made</li>
+                        <li class="concept-item" data-desc="'What nobody tells you about...'. Hidden truth.">What nobody tells you</li>
+                        <li class="concept-item" data-desc="'I know not everyone will agree but...'. Controversial opinion.">Unpopular opinion</li>
+                        <li class="concept-item" data-desc="Visual video reply to a comment overlay.">Reply to comment</li>
+                        <li class="concept-item" data-desc="Reacting to another video (duet/stitch) or using it as intro.">Duet/Stitch style</li>
+                    </ul>
+                </div>
+
+                <!-- GREENSCREEN -->
+                <div class="glass-card rounded-2xl p-6 searchable-card border-rose-100">
+                    <h3 class="text-lg font-bold mb-4 section-title-video flex items-center gap-2 uppercase tracking-wide">
+                        <span class="text-2xl">🟢</span> Greenscreen
+                    </h3>
+                    <ul class="space-y-3 text-sm text-slate-600">
+                        <li class="concept-item" data-desc="Person in front of tweet, article or comment screenshot.">Greenscreen + screenshot</li>
+                        <li class="concept-item" data-desc="Person in front of static product image (or website).">Greenscreen + product</li>
+                        <li class="concept-item" data-desc="Person in front of results photo (before/after).">Greenscreen + before/after</li>
+                        <li class="concept-item" data-desc="Person in front of charts, data or statistics.">Greenscreen + grafico/stats</li>
+                        <li class="concept-item" data-desc="Person in front of sensationalist newspaper headline.">Greenscreen + news headline</li>
+                        <li class="concept-item" data-desc="Person in front of competitor image (visual comparison).">Greenscreen + competitor</li>
+                        <li class="concept-item" data-desc="Person in front of a meme commenting on it.">Greenscreen + meme</li>
+                        <li class="concept-item" data-desc="Person in front of positive reviews screen.">Greenscreen + reviews</li>
+                        <li class="concept-item" data-desc="Person in front of chat or DM conversation.">Greenscreen + DM/chat</li>
+                        <li class="concept-item" data-desc="Person in front of Google search results.">Greenscreen + Google search</li>
+                    </ul>
+                </div>
+
+                 <!-- EDUCATIONAL -->
+                 <div class="glass-card rounded-2xl p-6 searchable-card border-rose-100">
+                    <h3 class="text-lg font-bold mb-4 section-title-video flex items-center gap-2 uppercase tracking-wide">
+                        <span class="text-2xl">📚</span> Educational
+                    </h3>
+                    <ul class="space-y-3 text-sm text-slate-600">
+                        <li class="concept-item" data-desc="Technical or simple explanation of how the product works.">How it works</li>
+                        <li class="concept-item" data-desc="The science behind the function (the 'why').">Why it works</li>
+                        <li class="concept-item" data-desc="Myth vs Reality. Busting common beliefs.">Myth vs Fact</li>
+                        <li class="concept-item" data-desc="'Did you know...'. Surprising fact or curiosity.">Did you know</li>
+                        <li class="concept-item" data-desc="List of 3 little known things about problem or solution.">3 things you didn't know</li>
+                        <li class="concept-item" data-desc="Common mistakes people make trying to solve the problem.">Mistakes to avoid</li>
+                        <li class="concept-item" data-desc="'Signs that indicate you need...'">Signs that...</li>
+                        <li class="concept-item" data-desc="'What happens to your body/house when...'">What happens when...</li>
+                        <li class="concept-item" data-desc="'The truth about...'. Revelatory tone of voice.">The truth about...</li>
+                        <li class="concept-item" data-desc="Explanation drawn on whiteboard or paper.">Whiteboard explainer</li>
+                    </ul>
+                </div>
+
+                <!-- ROUTINE & LIFESTYLE -->
+                <div class="glass-card rounded-2xl p-6 searchable-card border-rose-100">
+                    <h3 class="text-lg font-bold mb-4 section-title-video flex items-center gap-2 uppercase tracking-wide">
+                        <span class="text-2xl">⏰</span> Routine & Life
+                    </h3>
+                    <ul class="space-y-3 text-sm text-slate-600">
+                        <li class="concept-item" data-desc="Fast morning routine integrating the product.">Morning routine</li>
+                        <li class="concept-item" data-desc="Evening routine for relaxation or preparation.">Night routine</li>
+                        <li class="concept-item" data-desc="Full day vlog where product appears naturally.">Full day vlog</li>
+                        <li class="concept-item" data-desc="Get Ready With Me. Getting ready while chatting.">Get ready with me (GRWM)</li>
+                        <li class="concept-item" data-desc="What I eat in a day (for food/health products).">What I eat in a day</li>
+                        <li class="concept-item" data-desc="Weekly routine or 'Sunday reset'.">Weekly routine</li>
+                        <li class="concept-item" data-desc="Specific workout routine.">Workout routine</li>
+                        <li class="concept-item" data-desc="Routine dedicated to personal wellness.">Self-care routine</li>
+                        <li class="concept-item" data-desc="Routine while traveling/in hotel.">Travel routine</li>
+                        <li class="concept-item" data-desc="Chaotic but managed routine of a mom or busy professional.">Busy mom/pro routine</li>
+                    </ul>
+                </div>
+                
+                 <!-- HOOKS (NEW CATEGORY FOR VIDEO) -->
+                 <div class="glass-card rounded-2xl p-6 searchable-card border-rose-100">
+                    <h3 class="text-lg font-bold mb-4 section-title-video flex items-center gap-2 uppercase tracking-wide">
+                        <span class="text-2xl">🪝</span> Killer Hooks
+                    </h3>
+                    <ul class="space-y-3 text-sm text-slate-600">
+                        <li class="concept-item" data-desc="'Did you know...?' / 'Have you ever...?'">Direct Question</li>
+                        <li class="concept-item" data-desc="'Stop [problem]!' / 'This changed everything.'">Strong Statement</li>
+                        <li class="concept-item" data-desc="Unexpected action, loud sound, visual shock in first 3 sec.">Pattern Interrupt</li>
+                        <li class="concept-item" data-desc="'The secret that...' / 'What nobody tells you...'">Curiosity Gap</li>
+                        <li class="concept-item" data-desc="Show final result immediately, then explain how to get it.">Result First</li>
+                        <li class="concept-item" data-desc="'Everyone asks me...' / 'After posting this...'">Social Proof Hook</li>
+                        <li class="concept-item" data-desc="'I know it sounds crazy but...' / 'Everyone says X, but...'">Contrarian</li>
+                        <li class="concept-item" data-desc="'Are you also the one who...' / 'POV: you are...'">Relatable Hook</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Bottom CTA Section -->
+    <section class="py-20 px-4 bg-white border-t border-slate-100">
+        <div class="max-w-4xl mx-auto text-center">
+            
+            <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 tracking-tight">
+                Ready to Scale Your Creative Strategy?
+            </h2>
+            
+            <p class="text-lg text-slate-600 mb-10 max-w-2xl mx-auto leading-relaxed">
+                These concepts are just the spark. To turn them into fire for your brand and receive tailored, in-depth guidance, reach out directly in your <span class="font-semibold text-blue-600">Lorea group</span>. We are here to help you dominate the market.
+            </p>
+
+            <div class="flex flex-col md:flex-row items-center justify-center gap-4">
+                
+                <!-- Button 1: Talk with us (Gradient Style) -->
+                <a href="https://t.me/lorea_metaplug" target="_blank" class="w-full md:w-auto inline-flex items-center justify-center px-8 py-4 text-base font-bold text-white transition-all duration-300 bg-gradient-to-r from-blue-600 to-rose-600 rounded-full shadow-lg hover:shadow-xl hover:-translate-y-1 hover:from-blue-700 hover:to-rose-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600 group">
+                    <svg class="w-6 h-6 mr-3 text-white fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                    </svg>
+                    Talk with us
+                </a>
+
+                <!-- Button 2: Website (Outline Style) -->
+                <a href="https://lorea.agency/" target="_blank" class="w-full md:w-auto inline-flex items-center justify-center px-8 py-4 text-base font-bold text-slate-600 transition-all duration-300 bg-transparent border-2 border-slate-200 rounded-full hover:border-slate-400 hover:text-slate-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-400">
+                    or Visit Our Website
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white text-slate-400 py-8 text-center border-t border-slate-100">
+        <p class="text-sm">Lorea Agency</p>
+    </footer>
+
+    <!-- Back to top button -->
+    <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="fixed bottom-8 right-8 bg-blue-600 text-white p-3 rounded-full shadow-lg hover:bg-blue-700 hover:-translate-y-1 transition-all z-50">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+        </svg>
+    </button>
+
+    <script>
+        // Modal Logic
+        const modal = document.getElementById('conceptModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDesc = document.getElementById('modalDescription');
+        const modalPrompt = document.getElementById('modalPromptText');
+        const modalCategory = document.getElementById('modalCategoryBadge');
+        const copyBtn = document.getElementById('copyButton');
+        let currentPromptText = '';
+
+        function openModal(title, desc, category) {
+            modalTitle.innerText = title;
+            modalDesc.innerText = desc || "No detailed description available.";
+            modalPrompt.innerText = title; // Using title as prompt base
+            currentPromptText = title + (desc ? `: ${desc}` : ''); // Full text for copy
+            
+            // Set category style based on section
+            if(category === 'video') {
+                modalCategory.className = "inline-flex items-center rounded-md bg-rose-50 px-2 py-1 text-xs font-medium text-rose-700 ring-1 ring-inset ring-rose-700/10";
+                modalCategory.innerText = "Video Ad Concept";
+                copyBtn.className = "inline-flex w-full justify-center rounded-lg bg-rose-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-rose-500 sm:ml-3 sm:w-auto transition-all items-center gap-2";
+            } else {
+                modalCategory.className = "inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10";
+                modalCategory.innerText = "Static Ad Concept";
+                copyBtn.className = "inline-flex w-full justify-center rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 sm:ml-3 sm:w-auto transition-all items-center gap-2";
+            }
+
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // Close on Esc key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === "Escape") {
+                closeModal();
+            }
+        });
+
+        // Initialize Click Listeners
+        document.querySelectorAll('.concept-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const title = this.innerText;
+                const desc = this.getAttribute('data-desc');
+                // Determine category based on parent section
+                const isVideo = this.closest('#video') !== null;
+                openModal(title, desc, isVideo ? 'video' : 'static');
+            });
+        });
+
+        // Copy Button Logic inside Modal
+        copyBtn.addEventListener('click', function() {
+            const textToCopy = currentPromptText;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            
+            try {
+                document.execCommand('copy');
+                
+                // Show Toast
+                const toast = document.getElementById('toast');
+                toast.style.opacity = '1';
+                toast.style.bottom = '50px'; // Move up slightly
+                
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.bottom = '32px'; // Reset position
+                }, 2000);
+                
+                // Button Feedback
+                const originalText = this.innerHTML;
+                this.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Copied!`;
+                
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                }, 1500);
+
+            } catch (err) {
+                console.error('Copy error: ', err);
+                alert("Unable to copy automatically.");
+            }
+            
+            document.body.removeChild(tempInput);
+        });
+
+        // Search Functionality
+        const searchInput = document.getElementById('searchInput');
+        const searchInputMobile = document.getElementById('searchInputMobile');
+        const cards = document.querySelectorAll('.searchable-card');
+
+        function filterConcepts(query) {
+            query = query.toLowerCase();
+            
+            cards.forEach(card => {
+                const title = card.querySelector('h3').innerText.toLowerCase();
+                const items = Array.from(card.querySelectorAll('li'));
+                let hasMatch = false;
+
+                // Check title
+                if (title.includes(query)) {
+                    hasMatch = true;
+                    // Reset items visibility if title matches
+                    items.forEach(item => item.style.display = 'flex');
+                } else {
+                    // Check individual items
+                    items.forEach(item => {
+                        const text = item.innerText.toLowerCase();
+                        const desc = item.getAttribute('data-desc')?.toLowerCase() || "";
+                        
+                        if (text.includes(query) || desc.includes(query)) {
+                            item.style.display = 'flex';
+                            hasMatch = true;
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                }
+
+                // Show/Hide card based on matches
+                card.style.display = hasMatch ? 'block' : 'none';
+            });
+        }
+
+        searchInput.addEventListener('input', (e) => filterConcepts(e.target.value));
+        searchInputMobile.addEventListener('input', (e) => filterConcepts(e.target.value));
+    </script>
+</body>
+</html>
